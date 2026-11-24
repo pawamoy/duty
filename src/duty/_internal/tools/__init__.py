@@ -22,6 +22,7 @@ from duty._internal.tools._autoflake import autoflake
 from duty._internal.tools._black import black
 from duty._internal.tools._blacken_docs import blacken_docs
 from duty._internal.tools._build import build
+from duty._internal.tools._canonical_imports import canonical_imports
 from duty._internal.tools._coverage import coverage
 from duty._internal.tools._flake8 import flake8
 from duty._internal.tools._git_changelog import git_changelog
@@ -44,6 +45,7 @@ __all__ = [
     "black",
     "blacken_docs",
     "build",
+    "canonical_imports",
     "coverage",
     "flake8",
     "git_changelog",
