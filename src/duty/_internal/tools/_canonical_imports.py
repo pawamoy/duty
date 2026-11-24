@@ -57,6 +57,6 @@ class canonical_imports(Tool):  # noqa: N801
 
     def __call__(self) -> None:
         """Run the command."""
-        from canonical_imports.__main__ import main  # noqa: PLC0415  # ty:ignore[unresolved-import]
+        from canonical_imports.__main__ import main  # noqa: PLC0415  # ty:ignore[import-not-found]
 
         main(self.cli_args)

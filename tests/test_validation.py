@@ -74,7 +74,7 @@ class CustomType1:  # noqa: PLW1641
         self.value = value
 
     def __eq__(self, other: object):
-        return self.value == other.value  # ty:ignore[unresolved-attribute]
+        return self.value == other.value  # ty:ignore[missing-attribute]
 
 
 class CustomType2:

@@ -35,7 +35,7 @@ from typing import (
     Any,
     ForwardRef,
     Union,
-    _eval_type,  # ty:ignore[unresolved-import]
+    _eval_type,  # ty:ignore[missing-module-member]
     get_args,
     get_origin,
 )
@@ -248,7 +248,7 @@ def _get_params_caster(func: Callable, *args: Any, **kwargs: Any) -> ParamsCaste
         import inspect
         def {func.__name__}{code_sig}: ...
         __context_above['func'] = {func.__name__}
-    """  # ty:ignore[unresolved-attribute]
+    """  # ty:ignore[missing-attribute]
 
     exec(textwrap.dedent(code), exec_globals)  # noqa: S102
     func = exec_globals["__context_above"]["func"]

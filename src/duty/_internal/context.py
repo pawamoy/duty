@@ -29,7 +29,7 @@ from duty._internal.exceptions import DutyFailure
 from duty._internal.tools._base import Tool
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Generator
 
 CmdType = str | list[str] | Callable
 """Type of a command that can be run in a subprocess or as a Python callable."""
@@ -54,7 +54,7 @@ class Context:
         self._options_override = options_override or {}
 
     @contextmanager
-    def cd(self, directory: str) -> Iterator:
+    def cd(self, directory: str) -> Generator:
         """Change working directory as a context manager.
 
         Parameters:
@@ -111,7 +111,7 @@ class Context:
         return result.output
 
     @contextmanager
-    def options(self, **opts: Any) -> Iterator:
+    def options(self, **opts: Any) -> Generator:
         """Change options as a context manager.
 
         Can be nested as will, previous options will pop once out of the with clause.

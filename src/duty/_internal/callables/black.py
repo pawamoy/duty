@@ -98,7 +98,7 @@ def run(
             --force-exclude option on some editors that rely on using stdin.
         workers: Number of parallel workers [default: number CPUs in the system].
     """
-    from black import main as black  # noqa: PLC0415  # ty:ignore[unresolved-import]
+    from black import main as black  # noqa: PLC0415  # ty:ignore[import-not-found]
 
     cli_args = list(src)
 

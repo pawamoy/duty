@@ -31,7 +31,7 @@ from mkdocstrings import Inventory
 import duty
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Generator
 
 
 @pytest.fixture(name="loader", scope="module")
@@ -60,7 +60,7 @@ def _yield_public_objects(
     modulelevel: bool = True,
     inherited: bool = False,
     special: bool = False,
-) -> Iterator[griffe.Object | griffe.Alias]:
+) -> Generator[griffe.Object | griffe.Alias]:
     for member in obj.all_members.values() if inherited else obj.members.values():
         try:
             if member.is_module:
@@ -195,7 +195,7 @@ def test_no_module_docstrings_in_internal_api(internal_api: griffe.Module) -> No
     but internal modules are not exposed to users, so they should not have docstrings.
     """
 
-    def _modules(obj: griffe.Module) -> Iterator[griffe.Module]:
+    def _modules(obj: griffe.Module) -> Generator[griffe.Module]:
         for member in obj.modules.values():
             yield member
             yield from _modules(member)

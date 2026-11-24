@@ -35,7 +35,7 @@ def canonical_imports_main(monkeypatch: pytest.MonkeyPatch) -> Mock:
     # Supply the optional entry point without requiring canonical-imports to be installed.
     main = Mock(return_value=None)
     module = ModuleType("canonical_imports.__main__")
-    module.main = main  # ty:ignore[unresolved-attribute]
+    module.main = main  # ty:ignore[missing-attribute]
     monkeypatch.setitem(sys.modules, "canonical_imports", ModuleType("canonical_imports"))
     monkeypatch.setitem(sys.modules, "canonical_imports.__main__", module)
     return main
