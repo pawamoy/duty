@@ -29,7 +29,7 @@ from duty._internal.exceptions import DutyFailure
 from duty._internal.tools._base import Tool
 
 if TYPE_CHECKING:
-    from collections.abc import Generator
+    from collections.abc import Generator, Mapping
 
 CmdType = str | list[str] | Callable
 """Type of a command that can be run in a subprocess or as a Python callable."""
@@ -73,12 +73,35 @@ class Context:
         finally:
             os.chdir(old_wd)
 
+    @contextmanager
+    def _environ(self, env: Mapping[str, str] | None, extra_env: Mapping[str, str] | None) -> Generator:
+        """Temporarily replace or extend the environment for a run."""
+        if env is None and extra_env is None:
+            yield
+            return
+
+        old_env = os.environ.copy()
+        new_env = dict(old_env if env is None else env)
+        if extra_env is not None:
+            new_env.update(extra_env)
+
+        # Failprint runs both subprocesses and callables, so both must inherit this environment.
+        try:
+            os.environ.clear()
+            os.environ.update(new_env)
+            yield
+        finally:
+            os.environ.clear()
+            os.environ.update(old_env)
+
     def run(self, cmd: CmdType, **options: Any) -> str:
         """Run a command in a subprocess or a Python callable.
 
         Parameters:
             cmd: A command or a Python callable.
-            options: Options passed to `failprint` functions.
+            options: Options passed to `failprint` functions, plus `workdir`, `env`, and `extra_env`.
+                `env` replaces the environment and `extra_env` extends it for this run.
+                The original environment is restored afterward.
 
         Raises:
             DutyFailure: When the exit code / function result is greather than 0.
@@ -99,7 +122,10 @@ class Context:
         if allow_overrides:
             final_options.update(self._options_override)
 
-        with self.cd(workdir):
+        env = final_options.pop("env", None)
+        extra_env = final_options.pop("extra_env", None)
+
+        with self.cd(workdir), self._environ(env, extra_env):
             try:
                 result = failprint_run(cmd, **final_options)
             except KeyboardInterrupt as ki:

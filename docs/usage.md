@@ -133,6 +133,8 @@ quiet | `bool` | Don't print the command output, even if it failed. | `False`
 silent | `bool` | Don't print anything. | `False`
 stdin | `str` | Pass text to a command as standard input. | `None`
 workdir | `str` | Change the working directory. | `None`
+env | `dict[str, str]` | Replace the environment for this run. | `None`
+extra_env | `dict[str, str]` | Add or override variables in the environment for this run. | `None`
 command | `str` | The shell command equivalent to `cmd`, to show how to run it without duty (useful when passing Python callables). | stringified `cmd`
 allow_overrides | `bool` | Allow options overrides via CLI arguments. | `True`
 
@@ -286,6 +288,51 @@ def run_scripts(ctx):
 
     ctx.run("echo in .")  # back to ./
 ```
+
+### Setting environment variables
+
+Use `extra_env` to add or override environment variables for a command or Python callable:
+
+```python
+from pathlib import Path
+
+from duty import duty
+
+
+@duty
+def test(ctx):
+    ctx.run("pytest", extra_env={"TOP": str(Path.cwd())})
+```
+
+Use `ctx.options()` to apply the same environment variables to several runs:
+
+```python
+@duty
+def test(ctx):
+    with ctx.options(extra_env={"TOP": str(Path.cwd())}):
+        ctx.run("pytest tests/unit")
+        ctx.run("pytest tests/integration")
+    ctx.run("pytest tests/other")  # Uses the original environment.
+```
+
+You can also set `extra_env` or `env` as default options in the `@duty` decorator.
+Environment changes apply only during each `ctx.run()` call, including when you use `ctx.options()`.
+Duty restores the original environment after each run, even if the command fails.
+
+Use `env` to replace the entire environment, for example to exclude inherited variables:
+
+```python
+ctx.run(command, env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"})
+```
+
+An empty `env={}` removes all inherited variables. The default `env=None` keeps the current environment.
+If you pass both options, `extra_env` adds or overrides variables in `env`.
+Like other options, a nested `ctx.options()` or `ctx.run()` replaces an earlier `env` or `extra_env` mapping without merging it.
+
+!!! warning "Environment changes are not concurrency-safe"
+    Duty temporarily modifies `os.environ`, which all code in the process shares.
+    Threads or async tasks that run during this period can observe temporary values or interfere with environment restoration.
+    Avoid overlapping these runs with other code that reads or modifies the environment.
 
 ### Saving the output of a command
 
