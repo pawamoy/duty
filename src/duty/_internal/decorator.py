@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import inspect
 from functools import wraps
-from typing import TYPE_CHECKING, Any, overload
+from typing import TYPE_CHECKING, Any, Concatenate, ParamSpec, overload
 
 from duty._internal.collection import Duty, DutyListType
 
@@ -29,17 +29,19 @@ if TYPE_CHECKING:
 
     from duty._internal.context import Context
 
+_P = ParamSpec("_P")
 
-def _skip(func: Callable, reason: str) -> Callable:
+
+def _skip(func: Callable[Concatenate[Context, _P], object], reason: str) -> Callable[Concatenate[Context, _P], None]:
     @wraps(func)
-    def wrapper(ctx: Context, *args, **kwargs) -> None:  # noqa: ARG001,ANN002,ANN003
+    def wrapper(ctx: Context, *args: _P.args, **kwargs: _P.kwargs) -> None:  # noqa: ARG001
         ctx.run(lambda: True, title=reason)
 
     return wrapper
 
 
 def create_duty(
-    func: Callable,
+    func: Callable[Concatenate[Context, _P], object],
     *,
     name: str | None = None,
     aliases: Iterable[str] | None = None,
@@ -48,7 +50,7 @@ def create_duty(
     skip_if: bool = False,
     skip_reason: str | None = None,
     **opts: Any,
-) -> Duty:
+) -> Duty[_P]:
     """Register a duty in the collection.
 
     Parameters:
@@ -81,14 +83,14 @@ def create_duty(
 
 
 @overload
-def duty(**kwargs: Any) -> Callable[[Callable], Duty]: ...
+def duty(**kwargs: Any) -> Callable[[Callable[Concatenate[Context, _P], object]], Duty[_P]]: ...
 
 
 @overload
-def duty(func: Callable) -> Duty: ...
+def duty(func: Callable[Concatenate[Context, _P], object], /, **kwargs: Any) -> Duty[_P]: ...
 
 
-def duty(*args: Any, **kwargs: Any) -> Callable | Duty:
+def duty(*args: Any, **kwargs: Any) -> Callable[[Callable[Concatenate[Context, _P], object]], Duty[_P]] | Duty[...]:
     """Decorate a callable to transform it and register it as a duty.
 
     Parameters:
@@ -123,7 +125,7 @@ def duty(*args: Any, **kwargs: Any) -> Callable | Duty:
             raise ValueError("The duty decorator accepts only one positional argument")
         return create_duty(args[0], **kwargs)
 
-    def decorator(func: Callable) -> Duty:
+    def decorator(func: Callable[Concatenate[Context, _P], object]) -> Duty[_P]:
         return create_duty(func, **kwargs)
 
     return decorator

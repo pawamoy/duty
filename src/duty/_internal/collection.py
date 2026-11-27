@@ -23,21 +23,27 @@ import sys
 from collections.abc import Callable
 from copy import deepcopy
 from importlib import util as importlib_util
-from typing import TYPE_CHECKING, Any, ClassVar, Union
+from typing import TYPE_CHECKING, Any, ClassVar, Concatenate, Generic, ParamSpec, Union
 
 from duty._internal.context import Context
 
 if TYPE_CHECKING:
     from duty._internal._completion import CompletionCandidate
 
-DutyListType = list[Union[str, Callable, "Duty"]]
+_P = ParamSpec("_P")
+
+DutyListType = list[Union[str, Callable[[Context], object], "Duty[[]]"]]
 """Type of a list of duties, which can be a list of strings, callables, or Duty instances."""
 default_duties_file = "duties.py"
 """Default path to the duties file, relative to the current working directory."""
 
 
-class Duty:
-    """The main duty class."""
+class Duty(Generic[_P]):
+    """A duty with the parameters of its function after the context.
+
+    The context is supplied automatically by `run` and explicitly by `__call__`.
+    Function return values are ignored.
+    """
 
     default_options: ClassVar[dict[str, Any]] = {}
     """Default options used to create the context instance."""
@@ -46,9 +52,9 @@ class Duty:
         self,
         name: str,
         description: str,
-        function: Callable,
+        function: Callable[Concatenate[Context, _P], object],
         collection: Collection | None = None,
-        aliases: set | None = None,
+        aliases: set[str] | None = None,
         pre: DutyListType | None = None,
         post: DutyListType | None = None,
         opts: dict[str, Any] | None = None,
@@ -79,7 +85,7 @@ class Duty:
         """A list of duties to run after this one."""
         self.options = opts or self.default_options
         """Options used to create the context instance."""
-        self.options_override: dict = {}
+        self.options_override: dict[str, Any] = {}
         """Options that override `run` and `@duty` options."""
 
         self.collection: Collection | None = None
@@ -96,7 +102,7 @@ class Duty:
         """
         return Context(self.options, self.options_override)
 
-    def run(self, *args: Any, **kwargs: Any) -> None:
+    def run(self, *args: _P.args, **kwargs: _P.kwargs) -> None:
         """Run the duty.
 
         This is just a shortcut for `duty(duty.context, *args, **kwargs)`.
@@ -130,7 +136,7 @@ class Duty:
                 # Get the duty and run it.
                 self.collection.get(duty_item)(context)
 
-    def __call__(self, context: Context, *args: Any, **kwargs: Any) -> None:
+    def __call__(self, context: Context, *args: _P.args, **kwargs: _P.kwargs) -> None:
         """Run the duty function.
 
         Parameters:
@@ -160,9 +166,10 @@ class Collection:
         """
         self.path = path
         """The path to the duties file."""
-        self.duties: dict[str, Duty] = {}
+        # A collection stores duties with different signatures, looked up by name at runtime.
+        self.duties: dict[str, Duty[...]] = {}
         """The list of duties."""
-        self.aliases: dict[str, Duty] = {}
+        self.aliases: dict[str, Duty[...]] = {}
         """A dictionary of aliases pointing to their respective duties."""
 
     def clear(self) -> None:
@@ -216,7 +223,7 @@ class Collection:
         # If duty found, return names *and* duty parameters (except the context one).
         return completion_names + sorted(params[1:])
 
-    def get(self, name_or_alias: str) -> Duty:
+    def get(self, name_or_alias: str) -> Duty[...]:
         """Get a duty by its name or alias.
 
         Parameters:
@@ -244,7 +251,7 @@ class Collection:
             lines.append(f"{name:{longest_name}}  {description}")
         return "\n".join(lines)
 
-    def add(self, duty: Duty) -> None:
+    def add(self, duty: Duty[...]) -> None:
         """Add a duty to the collection.
 
         Parameters:

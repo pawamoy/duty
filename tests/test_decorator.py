@@ -37,7 +37,7 @@ def test_accept_one_posarg_when_decorating() -> None:
 
 def test_skipping() -> None:
     """Wrap function that must be skipped."""
-    duty = decorate(lambda ctx: ctx.run("false"), skip_if=True)  # ty:ignore[no-matching-overload]
+    duty = decorate(lambda ctx: ctx.run("false"), skip_if=True)
     # no DutyFailure raised
     assert duty.run() is None
     with pytest.raises(DutyFailure):

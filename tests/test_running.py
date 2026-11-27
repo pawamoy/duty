@@ -86,8 +86,8 @@ def test_run_pre_post_duties_refs() -> None:
     post_calls = []
 
     collection = Collection()
-    collection.add(decorate(lambda ctx: pre_calls.append(True), name="pre"))  # ty:ignore[no-matching-overload]
-    collection.add(decorate(lambda ctx: post_calls.append(True), name="post"))  # ty:ignore[no-matching-overload]
+    collection.add(decorate(lambda ctx: pre_calls.append(True), name="pre"))
+    collection.add(decorate(lambda ctx: post_calls.append(True), name="post"))
 
     duty = Duty("name", "description", lambda ctx: None, collection=collection, pre=["pre"], post=["post"])
     duty.run()
@@ -127,6 +127,6 @@ def test_dont_raise_duty_failure() -> None:
 
 def test_cant_find_duty_without_collection() -> None:
     """Check that we can't find a duty with its name without a collection."""
-    duty = decorate(lambda ctx: None, name="duty1", post=["duty2"])  # ty:ignore[no-matching-overload]
+    duty = decorate(lambda ctx: None, name="duty1", post=["duty2"])
     with pytest.raises(RuntimeError):
         duty.run()

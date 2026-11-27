@@ -163,7 +163,7 @@ def split_args(args: list[str], names: list[str]) -> list[list[str]]:
     return arg_lists
 
 
-def get_duty_parser(duty: Duty) -> ArgParser:
+def get_duty_parser(duty: Duty[...]) -> ArgParser:
     """Get a duty-specific options parser.
 
     Parameters:
@@ -182,7 +182,7 @@ def get_duty_parser(duty: Duty) -> ArgParser:
     return parser
 
 
-def specified_options(opts: argparse.Namespace, exclude: set[str] | None = None) -> dict:
+def specified_options(opts: argparse.Namespace, exclude: set[str] | None = None) -> dict[str, Any]:
     """Cast an argparse Namespace into a dictionary of options.
 
     Remove all options that were not specified (equal to None).
@@ -199,7 +199,7 @@ def specified_options(opts: argparse.Namespace, exclude: set[str] | None = None)
     return {opt: value for opt, value in options if value is not None and opt not in exclude}
 
 
-def parse_options(duty: Duty, args: list[str]) -> tuple[dict, list[str]]:
+def parse_options(duty: Duty[...], args: list[str]) -> tuple[dict[str, Any], list[str]]:
     """Parse options for a duty.
 
     Parameters:
@@ -214,7 +214,7 @@ def parse_options(duty: Duty, args: list[str]) -> tuple[dict, list[str]]:
     return specified_options(opts), remainder
 
 
-def parse_args(duty: Duty, args: list[str]) -> tuple:
+def parse_args(duty: Duty[...], args: list[str]) -> tuple[tuple[Any, ...], dict[str, Any]]:
     """Parse the positional and keyword arguments of a duty.
 
     Parameters:
@@ -239,7 +239,9 @@ def parse_args(duty: Duty, args: list[str]) -> tuple:
     return validate(duty.function, *posargs, **kwargs)
 
 
-def parse_commands(arg_lists: list[list[str]], global_opts: dict[str, Any], collection: Collection) -> list[tuple]:
+def parse_commands(
+    arg_lists: list[list[str]], global_opts: dict[str, Any], collection: Collection
+) -> list[tuple[Duty[...], tuple[Any, ...], dict[str, Any]]]:
     """Parse argument lists into ready-to-run duties.
 
     Parameters:

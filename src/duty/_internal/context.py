@@ -31,7 +31,7 @@ from duty._internal.tools._base import Tool
 if TYPE_CHECKING:
     from collections.abc import Generator, Mapping
 
-CmdType = str | list[str] | Callable
+CmdType = str | list[str] | Callable[..., Any]
 """Type of a command that can be run in a subprocess or as a Python callable."""
 
 
@@ -54,7 +54,7 @@ class Context:
         self._options_override = options_override or {}
 
     @contextmanager
-    def cd(self, directory: str) -> Generator:
+    def cd(self, directory: str) -> Generator[None]:
         """Change working directory as a context manager.
 
         Parameters:
@@ -74,7 +74,7 @@ class Context:
             os.chdir(old_wd)
 
     @contextmanager
-    def _environ(self, env: Mapping[str, str] | None, extra_env: Mapping[str, str] | None) -> Generator:
+    def _environ(self, env: Mapping[str, str] | None, extra_env: Mapping[str, str] | None) -> Generator[None]:
         """Temporarily replace or extend the environment for a run."""
         if env is None and extra_env is None:
             yield
@@ -137,7 +137,7 @@ class Context:
         return result.output
 
     @contextmanager
-    def options(self, **opts: Any) -> Generator:
+    def options(self, **opts: Any) -> Generator[None]:
         """Change options as a context manager.
 
         Can be nested as will, previous options will pop once out of the with clause.

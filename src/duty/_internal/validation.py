@@ -45,7 +45,7 @@ if sys.version_info >= (3, 13):
 _union_types = (Union, UnionType)
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable
 
 
 def to_bool(value: str) -> bool:
@@ -192,7 +192,7 @@ class ParamsCaster:
             return cast_arg(value, self.params_dict[name].annotation)
         return cast_arg(value, self.var_keyword_annotation)
 
-    def cast(self, *args: Any, **kwargs: Any) -> tuple[Sequence, dict[str, Any]]:
+    def cast(self, *args: Any, **kwargs: Any) -> tuple[tuple[Any, ...], dict[str, Any]]:
         """Cast all positional and keyword arguments.
 
         Parameters:
@@ -207,7 +207,7 @@ class ParamsCaster:
         return positional, keyword
 
 
-def _get_params_caster(func: Callable, *args: Any, **kwargs: Any) -> ParamsCaster:
+def _get_params_caster(func: Callable[..., Any], *args: Any, **kwargs: Any) -> ParamsCaster:
     duties_module = sys.modules[func.__module__]
     exec_globals = dict(duties_module.__dict__)
     eval_str = False
@@ -260,10 +260,10 @@ def _get_params_caster(func: Callable, *args: Any, **kwargs: Any) -> ParamsCaste
 
 
 def validate(
-    func: Callable,
+    func: Callable[..., Any],
     *args: Any,
     **kwargs: Any,
-) -> tuple[Sequence, dict[str, Any]]:
+) -> tuple[tuple[Any, ...], dict[str, Any]]:
     """Validate positional and keyword arguments against a function.
 
     First we clone the function, removing the first parameter (the context)

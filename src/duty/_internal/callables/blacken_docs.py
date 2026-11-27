@@ -35,7 +35,7 @@ if TYPE_CHECKING:
 def run(
     *paths: str | Path,
     exts: Sequence[str] | None = None,
-    exclude: Sequence[str | Pattern] | None = None,
+    exclude: Sequence[str | Pattern[str]] | None = None,
     skip_errors: bool = False,
     rst_literal_blocks: bool = False,
     line_length: int | None = None,

@@ -39,7 +39,7 @@ class blacken_docs(Tool):  # noqa: N801
         self,
         *paths: str | Path,
         exts: Sequence[str] | None = None,
-        exclude: Sequence[str | Pattern] | None = None,
+        exclude: Sequence[str | Pattern[str]] | None = None,
         skip_errors: bool = False,
         rst_literal_blocks: bool = False,
         line_length: int | None = None,
