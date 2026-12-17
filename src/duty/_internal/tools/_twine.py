@@ -308,6 +308,6 @@ class twine(Tool):  # noqa: N801
         Returns:
             The return value of the corresponding Twine command / entrypoint.
         """
-        from twine.cli import dispatch as run_twine  # noqa: PLC0415
+        from twine.cli import dispatch as run_twine  # noqa: PLC0415  # ty:ignore[import-not-found]
 
         return run_twine(self.cli_args)
