@@ -5,6 +5,19 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 <!-- insertion marker -->
+## [1.11.0](https://github.com/pawamoy/duty/releases/tag/1.11.0) - 2026-12-21
+
+<small>[Compare with 1.10.1](https://github.com/pawamoy/duty/compare/1.10.1...1.11.0)</small>
+
+### Features
+
+- Allow passing environment variables to commands with `env` and `extra_env` ([4c2087a](https://github.com/pawamoy/duty/commit/4c2087af89d2dba95bb19a500ee7ec381f709ca4) by Timothée Mazzucotelli). [Issue-31](https://github.com/pawamoy/duty/issues/31)
+- Support canonical-import tool ([b7d9440](https://github.com/pawamoy/duty/commit/b7d944053c88051a47286a542a608979d9b22623) by Timothée Mazzucotelli). [Issue-17](https://github.com/pawamoy/duty/issues/17)
+
+### Code Refactoring
+
+- Improve typing ([454d344](https://github.com/pawamoy/duty/commit/454d3444a9acebb017c9017cad5f0d587c26482f) by Timothée Mazzucotelli). [Issue-40](https://github.com/pawamoy/duty/issues/40)
+
 ## [1.10.1](https://github.com/pawamoy/duty/releases/tag/1.10.1) - 2026-10-06
 
 <small>[Compare with 1.10.0](https://github.com/pawamoy/duty/compare/1.10.0...1.10.1)</small>
